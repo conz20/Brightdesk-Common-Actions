@@ -2,7 +2,7 @@
 
 Reusable, non-AI GitHub Actions and CI workflows for Brightdesk repositories.
 
-<badge>Bootstrap repository — implementation not yet present</badge>
+> **Status:** Bootstrap repository — implementation not yet present.
 
 ## Purpose
 
