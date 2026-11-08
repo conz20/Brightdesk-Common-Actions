@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_ROOT = path.resolve(SCRIPT_DIR, '..');
+const SETUP_NODE_SHA = '949feb2413d6458794dcd2491c4babbbce0c15c1';
+
+function fail(message) {
+  throw new Error(`Common Actions contract: ${message}`);
+}
+
+export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
+  const actionPath = path.join(rootDir, 'actions', 'setup-node-24', 'action.yml');
+  const workflowPath = path.join(rootDir, '.github', 'workflows', 'quality.yml');
+  const action = fs.readFileSync(actionPath, 'utf8');
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+
+  if (!/^  using:\s*composite\s*$/m.test(action)) fail('setup-node-24 must be a composite action.');
+  if (!action.includes(`actions/setup-node@${SETUP_NODE_SHA}`)) fail('setup-node must be pinned to the approved immutable commit.');
+  if (!/node-version:\s*['"]?24\.22\.2['"]?/m.test(action)) fail('the action must install Node.js 24.22.2.');
+  if (!/package-manager-cache:\s*\$\{\{\s*inputs\.package-manager-cache\s*\}\}/m.test(action)) fail('the optional package-manager cache input is not wired through.');
+  if (!/actual="\$\(node --version\)"/.test(action) || !/expected='v24\.22\.2'/.test(action)) fail('the composite action must check the exact runtime after setup.');
+
+  if (!/^permissions:\s*\n\s+contents:\s*read\s*$/m.test(workflow)) fail('the fixture workflow must use contents: read only.');
+  if (!/uses:\s*\.\/actions\/setup-node-24/m.test(workflow)) fail('the fixture workflow must execute the local composite action.');
+  if (!/npm ci --no-audit --no-fund/.test(workflow)) fail('the fixture workflow must install from its lock file.');
+  if (!/npm test/.test(workflow)) fail('the fixture workflow must run the action contract tests.');
+
+  return { nodeVersion: '24.22.2', setupNodePinned: true, selfTested: true };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const result = verifyActionContract();
+    console.log(`Brightdesk Common Actions contract verified: Node.js ${result.nodeVersion}; setup-node pinned; local fixture workflow present.`);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
