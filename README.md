@@ -1,49 +1,53 @@
-# Brightdesk-Common-Actions
+# Brightdesk Common Actions
 
-Reusable non-AI CI workflows for the private Brightdesk ecosystem.
+Reusable, non-AI GitHub Actions and CI workflows for Brightdesk repositories.
 
-## Purpose and ownership
+> **Status:** First composite action implemented and locally verified. No product workflow has been migrated yet.
 
-Owns reusable GitHub Actions and workflow templates for formatting, testing, documentation checks, dependency/licence validation and non-publishing build verification. AI-specific orchestration remains in Brightdesk-AI.
+## Implemented foundation
 
-## Current verified status
+- `actions/setup-node-24` is a reusable composite action that installs the exact Brightdesk Node.js version **24.22.2**.
+- The action uses a pinned immutable `actions/setup-node` commit and exposes an optional package-manager cache input.
+- It checks the actual `node --version` after setup and fails when the runtime differs from `v24.22.2`.
+- `scripts/verify-action-contract.mjs` checks the composite action and its self-test workflow.
+- `test/setup-node-action.test.mjs` covers the pinned action, exact runtime, least-privilege workflow permissions and self-consumer fixture.
+- `.github/workflows/quality.yml` calls the composite action locally, then installs from the lock file and runs the contract tests.
+- The repository uses Node.js 24.22.2 and has no third-party runtime dependencies.
 
-As of 7 November 2026, this repository has been created and is private. Its root currently contains only this README. No source implementation, package, published release, reusable service or passing test suite has been verified in this repository. The descriptions below are the intended scope, not a claim that these capabilities are already implemented.
+## Commands
 
-## First implementation stage
+```sh
+npm ci --no-audit --no-fund
+npm run check:node
+npm run check
+npm test
+npm run verify
+```
 
-Proposed first deliverables: pin actions to reviewed immutable SHAs, define least-privilege permissions, document inputs/outputs and add workflow contract tests. No reusable workflow implementation has been verified yet.
+## Using the action
 
-## Ecosystem connections
+Within this repository's own workflows, the action is exercised as:
 
-The customer-facing desktop experience is coordinated by [Brightdesk Office Suite](https://github.com/connormolloy12/Brightdesk-suite). The ten products remain in their own repositories:
+```yaml
+- name: Set up Brightdesk Node.js
+  uses: ./actions/setup-node-24
+  with:
+    package-manager-cache: 'true'
+```
 
-- [Brightdesk Pages](https://github.com/connormolloy12/Brightdesk-Pages)
-- [Brightdesk Sheets](https://github.com/connormolloy12/Brightdesk-Sheets)
-- [Brightdesk Decks](https://github.com/connormolloy12/Brightdesk-Decks)
-- [Brightdesk Notes](https://github.com/connormolloy12/Brightdesk-Notes)
-- [Brightdesk Database](https://github.com/connormolloy12/Brightdesk-Database)
-- [Brightdesk Forms](https://github.com/connormolloy12/Brightdesk-Forms)
-- [Brightdesk Lists](https://github.com/connormolloy12/Brightdesk-Lists)
-- [Brightdesk Planner](https://github.com/connormolloy12/Brightdesk-Planner)
-- [Brightdesk To Do](https://github.com/connormolloy12/Brightdesk-To-Do)
-- [Brightdesk Workspace](https://github.com/connormolloy12/Brightdesk-Workspace)
+A consumer repository should use a reviewed immutable commit or release tag for the action reference. Do not depend on a moving branch. Before migrating a product workflow, run the action in a real consumer pull request, verify that its permissions and cache behavior fit that repository, and compare its results with the existing workflow.
 
-[Brightdesk-AI](https://github.com/connormolloy12/Brightdesk-AI) is the separate private engineering control plane. This repository must not depend on AI being available at runtime. AI-specific models, prompts, agent orchestration and AI tests belong in Brightdesk-AI.
+## Next acceptance gates
 
-The shared architecture and dependency rules are documented in the [Brightdesk developer ecosystem architecture](https://github.com/connormolloy12/Brightdesk-suite/blob/main/docs/DEVELOPER_ECOSYSTEM_ARCHITECTURE.md).
+1. Verify the action and fixture workflow on Node.js 24.22.2 in CI.
+2. Test it in one real Brightdesk consumer without replacing the consumer's existing quality gate.
+3. Confirm the consumer's Node version, lockfile behavior, permissions and workflow results.
+4. Only then consider a narrowly scoped reusable workflow for checks that genuinely share the same contract.
 
-## Engineering rules
+## Security boundaries
 
-- Preserve existing implementations and programming languages across the ecosystem; do not standardise by deleting or rewriting language choices.
-- Keep Rust supported where the component requires native/core functionality.
-- Use versioned, documented interfaces. Shared repositories must not depend on product repositories.
-- Add tests before implementing new behaviour and run the repository's full checks before proposing integration.
-- Keep repositories private and use least-privilege access.
-- Review third-party licences before adding code, fonts, icons or other assets.
-- Do not add paid services, metered APIs or paid build infrastructure without separate approval.
-- Do not publish a release or merge integration changes automatically.
-
-## Planned repository
-
-[Brightdesk-Release-Tools](https://github.com/connormolloy12/Brightdesk-Release-Tools) is still awaiting creation. It is not a dependency for this repository's first implementation stage.
+- This repository contains non-AI CI infrastructure only. AI prompts, model adapters, agent orchestration and AI validation remain in Brightdesk-AI.
+- Use least-privilege workflow permissions and immutable third-party action references.
+- Do not request secrets or broaden repository permissions unless a specific, reviewed consumer contract requires them.
+- Do not expose private source, credentials or unredacted logs in public artifacts.
+- Do not replace working product workflows in bulk.
