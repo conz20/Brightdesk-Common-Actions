@@ -1,0 +1,16 @@
+{
+  "name": "brightdesk-common-actions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pinned reusable GitHub Actions and CI foundations for Brightdesk.",
+  "engines": {
+    "node": "24.22.2"
+  },
+  "scripts": {
+    "check:node": "node scripts/check-node-version.mjs",
+    "check": "node --check scripts/verify-action-contract.mjs",
+    "verify": "node scripts/verify-action-contract.mjs",
+    "test": "node --test"
+  }
+}
