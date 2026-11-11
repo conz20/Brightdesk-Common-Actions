@@ -43,3 +43,17 @@ test('the action and fixture workflow meet the shared contract', () => {
   assert.equal('selfTested' in result, false);
   assert.equal(result.privateRunner, true);
 });
+
+
+test('the contract rejects permissions beyond contents: read', t => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-common-actions-'));
+  t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-24'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
+  fs.copyFileSync(path.join(root, 'actions/setup-node-24/action.yml'), path.join(tempRoot, 'actions/setup-node-24/action.yml'));
+  const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
+    .replace('  contents: read\n', '  contents: read\n  packages: write\n');
+  fs.writeFileSync(workflowPath, workflow);
+  assert.throws(() => verifyActionContract({ rootDir: tempRoot }), /contents: read only/i);
+});
