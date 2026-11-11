@@ -24,9 +24,14 @@ test('the repository quality workflow exercises its own composite action', () =>
   assert.match(workflow, /npm test/);
 });
 
-test('the quality workflow only targets the approved private macOS runner', () => {
+test('the quality workflow uses the private macOS ARM64 runner and permits a runner-specific label', () => {
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8');
-  assert.match(workflow, /runs-on:\s*\[self-hosted,\s*macOS,\s*ARM64\]/);
+  const match = workflow.match(/^\s*runs-on:\s*\[([^\]]+)\]\s*$/m);
+  assert.ok(match, 'the quality workflow must declare an explicit runner label list');
+  const labels = match[1].split(',').map((label) => label.trim());
+  for (const required of ['self-hosted', 'macOS', 'ARM64']) {
+    assert.ok(labels.includes(required), `the runner must include the ${required} label`);
+  }
   assert.doesNotMatch(workflow, /ubuntu-latest|windows-latest|macos-latest/);
 });
 
