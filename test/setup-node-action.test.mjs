@@ -57,3 +57,17 @@ test('the contract rejects permissions beyond contents: read', t => {
   fs.writeFileSync(workflowPath, workflow);
   assert.throws(() => verifyActionContract({ rootDir: tempRoot }), /contents: read only/i);
 });
+
+
+test('the contract rejects job-level permission overrides', t => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-common-actions-'));
+  t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-24'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
+  fs.copyFileSync(path.join(root, 'actions/setup-node-24/action.yml'), path.join(tempRoot, 'actions/setup-node-24/action.yml'));
+  const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
+    .replace('    name: Verify reusable action contracts\\n', '    name: Verify reusable action contracts\\n    permissions:\\n      contents: write\\n');
+  fs.writeFileSync(workflowPath, workflow);
+  assert.throws(() => verifyActionContract({ rootDir: tempRoot }), /job-level permissions are not allowed/i);
+});
