@@ -40,7 +40,7 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
     fail('the quality workflow must not request a GitHub-hosted runner.');
   }
 
-  return { nodeVersion: '24.22.2', setupNodePinned: true, selfTested: true, privateRunner: true };
+  return { nodeVersion: '24.22.2', setupNodePinned: true, selfConsumptionConfigured: true, privateRunner: true };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
