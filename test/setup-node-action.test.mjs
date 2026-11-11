@@ -39,6 +39,7 @@ test('the action and fixture workflow meet the shared contract', () => {
   const result = verifyActionContract({ rootDir: root });
   assert.equal(result.nodeVersion, '24.22.2');
   assert.equal(result.setupNodePinned, true);
-  assert.equal(result.selfTested, true);
+  assert.equal(result.selfConsumptionConfigured, true);
+  assert.equal('selfTested' in result, false);
   assert.equal(result.privateRunner, true);
 });
