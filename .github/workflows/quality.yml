@@ -13,14 +13,14 @@ permissions:
 jobs:
   quality:
     name: Verify reusable action contracts
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: [self-hosted, macOS, ARM64, brightdesk-product-ci]
     steps:
       - name: Check out Brightdesk Common Actions
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
       - name: Use the reusable Brightdesk Node.js action
         uses: ./actions/setup-node-24
         with:
-          package-manager-cache: 'true'
+          package-manager-cache: 'false'
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify the required Node.js runtime
