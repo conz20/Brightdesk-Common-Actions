@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(SCRIPT_DIR, '..');
 const SETUP_NODE_SHA = '949feb2413d6458794dcd2491c4babbbce0c15c1';
+const REQUIRED_PRIVATE_RUNNER_LABELS = ['self-hosted', 'macOS', 'ARM64'];
 
 function fail(message) {
   throw new Error('Common Actions contract: ' + message);
@@ -27,8 +28,13 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
   if (!/uses:\s*\.\/actions\/setup-node-24/m.test(workflow)) fail('the fixture workflow must execute the local composite action.');
   if (!/npm ci --no-audit --no-fund/.test(workflow)) fail('the fixture workflow must install from its lock file.');
   if (!/npm test/.test(workflow)) fail('the fixture workflow must run the action contract tests.');
-  if (!/runs-on:\s*\[self-hosted,\s*macOS,\s*ARM64\]/.test(workflow)) {
-    fail('the quality workflow must use the approved private macOS ARM64 runner.');
+
+  const runnerMatch = workflow.match(/^\s*runs-on:\s*\[([^\]]+)\]\s*$/m);
+  const runnerLabels = runnerMatch
+    ? runnerMatch[1].split(',').map((label) => label.trim())
+    : [];
+  if (!REQUIRED_PRIVATE_RUNNER_LABELS.every((label) => runnerLabels.includes(label))) {
+    fail('the quality workflow must use the approved private macOS ARM64 runner labels.');
   }
   if (/ubuntu-latest|windows-latest|macos-latest/.test(workflow)) {
     fail('the quality workflow must not request a GitHub-hosted runner.');
