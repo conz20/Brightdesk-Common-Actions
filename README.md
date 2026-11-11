@@ -1,30 +1,29 @@
-# Brightdesk Common Actions
+# Brightdesk Common-Actions
 
-Reusable, non-AI GitHub Actions and CI workflows for Brightdesk repositories.
+## Repository purpose
 
-> **Status:** Bootstrap repository — implementation not yet present.
-
-## Purpose
-
-Reduce duplicated CI configuration while keeping permissions narrow, action versions pinned and product-specific release rules explicit.
+Reusable, non-AI GitHub Actions and CI workflows shared by Brightdesk repositories.
 
 ## Current status
 
-The verified repository currently contains only this README. No reusable action, composite action, workflow template, test fixture or release package has been confirmed.
+Bootstrap scope recorded; implementation is under development on the existing draft pull request.
 
-## Planned responsibilities
+## Immediate engineering goals
 
-- Reusable quality-gate and README-freshness workflows.
-- Node.js 24.22.2 setup and lockfile verification.
-- Rust formatting, lint and test workflow building blocks.
-- Dependency and licence checks.
-- Documentation and generated-file consistency checks.
-- Non-publishing cross-platform build orchestration where free runners permit it.
+Implement reusable validation and verification actions with pinned, auditable dependencies; least-privilege permissions; deterministic inputs; and contract tests.
 
-## Security rules
+## Scope and safety boundaries
 
-This repository is non-AI infrastructure. AI prompts, model adapters, agent orchestration and AI-specific validation stay in Brightdesk-AI. Use least-privilege permissions, pin third-party actions to immutable commit SHAs, avoid secrets where possible and never expose private source or raw logs in public artifacts.
+Engineering infrastructure only. No customer runtime dependency, telemetry, remote execution, or paid runner requirement.
 
-## Initial acceptance gate
+## Supported development platforms
 
-Add one small reusable workflow, test it in a dedicated fixture repository or branch, verify its permissions and pinning, then migrate one consumer. Do not replace working product workflows in bulk. A workflow is reusable only after a real consumer passes it.
+Brightdesk customer software is desktop-only: Windows, macOS, and Linux. This repository does not create Android, iPhone, iPad, or other mobile editions.
+
+## Contribution and completion standard
+
+Work is developed on a feature branch and reviewed through a pull request. Do not merge unverified changes or bypass required checks. Keep tests, documentation, and implementation aligned. Mark work complete only when the relevant current commit has passed its required verification.
+
+## Brightdesk portfolio
+
+This repository is part of the Brightdesk engineering portfolio. The customer suite contains exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, and Workspace. Brightdesk-AI and shared engineering repositories are not additional customer products.
