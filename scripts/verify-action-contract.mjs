@@ -24,9 +24,9 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
   if (!/package-manager-cache:\s*\$\{\{\s*inputs\.package-manager-cache\s*\}\}/m.test(action)) fail('the optional package-manager cache input is not wired through.');
   if (!/actual="\$\(node --version\)"/.test(action) || !/expected='v24\.22\.2'/.test(action)) fail('the composite action must check the exact runtime after setup.');
 
-  const permissionsBlock = workflow.match(/^permissions:[ \\t]*\\r?\\n((?:(?: {2,}|\\t)[^\\r\\n]*\\r?\\n)*)/m);
+  const permissionsBlock = workflow.match(/^permissions:[ \t]*\r?\n((?:(?: {2,}|\t)[^\r\n]*\r?\n)*)/m);
   const permissionEntries = permissionsBlock
-    ? permissionsBlock[1].split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean)
+    ? permissionsBlock[1].split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
     : [];
   if (permissionEntries.length !== 1 || permissionEntries[0] !== 'contents: read') {
     fail('the fixture workflow must use contents: read only.');
