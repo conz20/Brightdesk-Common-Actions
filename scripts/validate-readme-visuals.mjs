@@ -5,8 +5,9 @@ const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.sv
 const SKIP_DIRECTORIES = new Set(['.git', 'node_modules', 'dist', 'build', 'coverage']);
 
 function getAttribute(tag, name) {
-  const match = tag.match(new RegExp('\\b' + name + '\\s*=\\s*(?:"([^"]*)"|\\'([^\\']*)\\'|([^\\s>]+))', 'i'));
-  return match ? (match[1] ?? match[2] ?? match[3] ?? '') : null;
+  const attributes = [...tag.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)];
+  const match = attributes.find((entry) => entry[1].toLowerCase() === name.toLowerCase());
+  return match ? (match[2] ?? match[3] ?? match[4] ?? '') : null;
 }
 
 function collectImages(markdown) {
