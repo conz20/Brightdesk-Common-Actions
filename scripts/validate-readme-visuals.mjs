@@ -14,15 +14,28 @@ function normalizeReferenceLabel(label) {
   return label.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-function collectImages(markdown) {
+export function collectImages(markdown) {
   const images = [];
   const definitions = new Map();
 
-  for (const line of markdown.split(/\r?\n/)) {
-    const match = line.match(/^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>]+)>|(\S+))/);
-    if (!match) continue;
-    const destination = match[2] ?? match[3];
-    if (destination) definitions.set(normalizeReferenceLabel(match[1]), destination);
+  for (const line of markdown.split(/\r\n|\n|\r/)) {
+    const trimmed = line.trimStart();
+    if (!trimmed.startsWith('[')) continue;
+    const separator = trimmed.indexOf(']:');
+    if (separator < 2) continue;
+
+    const label = trimmed.slice(1, separator);
+    const remainder = trimmed.slice(separator + 2).trimStart();
+    let destination = null;
+
+    if (remainder.startsWith('<')) {
+      const closing = remainder.indexOf('>');
+      if (closing > 1) destination = remainder.slice(1, closing);
+    } else {
+      destination = remainder.split(/\s/, 1)[0] || null;
+    }
+
+    if (destination) definitions.set(normalizeReferenceLabel(label), destination);
   }
 
   for (const match of markdown.matchAll(/<img\b[^>]*>/gi)) {
