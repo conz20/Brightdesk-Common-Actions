@@ -2,6 +2,10 @@
 
 Reusable, non-AI quality checks and GitHub Actions for the Brightdesk repositories.
 
+## Approved customer scope
+
+Brightdesk customer software is desktop-only for Windows, macOS and Linux. The approved customer lineup is exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace. Brightdesk-AI is separate private engineering infrastructure, not an eleventh customer product.
+
 ## Implemented: README visual quality gate
 
 The first shared quality gate is implemented on this branch:
@@ -10,7 +14,7 @@ The first shared quality gate is implemented on this branch:
 - Requires descriptive alternative text for HTML and Markdown images.
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
-- Runs six regression tests with Node.js **24.22.2**.
+- Runs the regression suite with Node.js **24.22.2**.
 - Uses a private self-hosted macOS ARM64 runner and pinned GitHub Actions. It does not request paid hosted runners.
 
 Run locally:
