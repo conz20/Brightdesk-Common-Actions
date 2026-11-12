@@ -18,8 +18,11 @@ function collectImages(markdown) {
   const images = [];
   const definitions = new Map();
 
-  for (const match of markdown.matchAll(/^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?[ \t]*$/gm)) {
-    definitions.set(normalizeReferenceLabel(match[1]), match[2] ?? match[3]);
+  for (const line of markdown.split(/\r?\n/)) {
+    const match = line.match(/^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>]+)>|(\S+))/);
+    if (!match) continue;
+    const destination = match[2] ?? match[3];
+    if (destination) definitions.set(normalizeReferenceLabel(match[1]), destination);
   }
 
   for (const match of markdown.matchAll(/<img\b[^>]*>/gi)) {
