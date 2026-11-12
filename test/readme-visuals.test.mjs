@@ -59,3 +59,14 @@ test('rejects README image paths that escape the repository', async (t) => {
   const result = await validateReadmeVisuals(root);
   assert.match(result.errors.join(' '), /escapes the repository/);
 });
+
+test('checks nested README files using paths relative to each README', async (t) => {
+  const root = await fixture(t, '# Root');
+  await mkdir(path.join(root, 'docs', 'assets'), { recursive: true });
+  await writeFile(path.join(root, 'docs', 'README.md'), '![Diagram](assets/diagram.svg)');
+  await writeFile(path.join(root, 'docs', 'assets', 'diagram.svg'), '<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+  const result = await validateReadmeVisuals(root);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.readmeCount, 2);
+  assert.equal(result.imageCount, 1);
+});
