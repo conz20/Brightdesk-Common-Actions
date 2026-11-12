@@ -43,7 +43,7 @@ test('rejects images without alternative text', async (t) => {
 test('rejects remotely hosted README images', async (t) => {
   const root = await fixture(t, '![Remote](https://example.com/image.png)');
   const result = await validateReadmeVisuals(root);
-  assert.match(result.errors.join(' '), /Remote README images/);
+  assert.match(result.errors.join(' '), /remote README images/i);
 });
 
 test('rejects unsafe SVG scripts and external references', async (t) => {
