@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { validateReadmeVisuals } from '../scripts/validate-readme-visuals.mjs';
+import { collectImages, validateReadmeVisuals } from '../scripts/validate-readme-visuals.mjs';
 
 async function fixture(t, readme, files = {}) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'brightdesk-readme-'));
@@ -108,4 +108,22 @@ test('visual quality workflow checks out and verifies the exact event commit', a
   assert.ok(workflow.includes(expectedRef));
   assert.ok(workflow.includes(expectedSha));
   assert.ok(workflow.includes('git rev-parse HEAD'));
+});
+
+test('parses full, collapsed and shortcut reference image destinations', () => {
+  const markdown = [
+    '![Workflow diagram][workflow-diagram]',
+    '![Architecture][]',
+    '![Brightdesk mark]',
+    '',
+    '[workflow-diagram]: assets/workflow.svg "Workflow"',
+    '[Architecture]: <assets/architecture.svg>',
+    '[Brightdesk mark]: assets/mark.svg'
+  ].join('\\n');
+  const images = collectImages(markdown);
+  assert.deepEqual(images.map(image => image.source), [
+    'assets/workflow.svg',
+    'assets/architecture.svg',
+    'assets/mark.svg'
+  ]);
 });
