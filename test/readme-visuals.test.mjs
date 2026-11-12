@@ -81,3 +81,22 @@ test('rejects missing image files referenced with Markdown reference syntax', as
   assert.match(result.errors.join(' '), /does not exist/);
   assert.equal(result.imageCount, 1);
 });
+
+test('accepts full, collapsed and shortcut reference-style images', async (t) => {
+  const root = await fixture(t, [
+    '![Workflow diagram][workflow-diagram]',
+    '![Architecture][]',
+    '![Brightdesk mark]',
+    '',
+    '[workflow-diagram]: assets/workflow.svg "Workflow"',
+    '[Architecture]: <assets/architecture.svg>',
+    '[Brightdesk mark]: assets/mark.svg'
+  ].join('\\n'), {
+    'assets/workflow.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+    'assets/architecture.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+    'assets/mark.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+  });
+  const result = await validateReadmeVisuals(root);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.imageCount, 3);
+});
