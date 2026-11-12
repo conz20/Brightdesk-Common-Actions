@@ -6,7 +6,7 @@ Reusable, non-AI quality checks and GitHub Actions for the Brightdesk repositori
 
 The first shared quality gate is implemented on this branch:
 
-- Checks every local image referenced by the root `README.md` exists inside the repository.
+- Checks every local image referenced by every Markdown `README` file in the repository exists at the path relative to that README.
 - Requires descriptive alternative text for HTML and Markdown images.
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
