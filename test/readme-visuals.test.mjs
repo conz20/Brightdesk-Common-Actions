@@ -91,7 +91,7 @@ test('accepts full, collapsed and shortcut reference-style images', async (t) =>
     '[workflow-diagram]: assets/workflow.svg "Workflow"',
     '[Architecture]: <assets/architecture.svg>',
     '[Brightdesk mark]: assets/mark.svg'
-  ].join('\\n'), {
+  ].join('\n'), {
     'assets/workflow.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
     'assets/architecture.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
     'assets/mark.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
@@ -119,7 +119,7 @@ test('parses full, collapsed and shortcut reference image destinations', () => {
     '[workflow-diagram]: assets/workflow.svg "Workflow"',
     '[Architecture]: <assets/architecture.svg>',
     '[Brightdesk mark]: assets/mark.svg'
-  ].join('\\n');
+  ].join('\n');
   const images = collectImages(markdown);
   assert.deepEqual(images.map(image => image.source), [
     'assets/workflow.svg',
