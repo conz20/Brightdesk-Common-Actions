@@ -103,6 +103,9 @@ test('accepts full, collapsed and shortcut reference-style images', async (t) =>
 
 test('visual quality workflow checks out and verifies the exact event commit', async () => {
   const workflow = await readFile(new URL('../.github/workflows/visual-quality.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /ref:\\s*\\$\\{\\{\\s*github\\.event\\.pull_request\\.head\\.sha\\s*\\|\\|\\s*github\\.sha\\s*\\}\\}/);
-  assert.match(workflow, /git rev-parse HEAD/);
+  const expectedRef = 'ref: ${{ github.event.pull_request.head.sha || github.sha }}';
+  const expectedSha = 'EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}';
+  assert.ok(workflow.includes(expectedRef));
+  assert.ok(workflow.includes(expectedSha));
+  assert.ok(workflow.includes('git rev-parse HEAD'));
 });
