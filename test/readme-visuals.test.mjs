@@ -76,7 +76,7 @@ test('rejects missing image files referenced with Markdown reference syntax', as
     '![Workflow diagram][workflow-diagram]',
     '',
     '[workflow-diagram]: assets/missing-diagram.svg'
-  ].join('\\n'));
+  ].join('\n'));
   const result = await validateReadmeVisuals(root);
   assert.match(result.errors.join(' '), /does not exist/);
   assert.equal(result.imageCount, 1);
