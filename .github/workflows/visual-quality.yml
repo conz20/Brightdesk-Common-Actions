@@ -1,0 +1,49 @@
+name: Brightdesk visual quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "assets/**"
+      - "screenshots/**"
+      - "docs/**"
+      - "scripts/**"
+      - "test/**"
+      - "package.json"
+      - ".github/workflows/visual-quality.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-visual-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-quality:
+    name: Validate README visual assets
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out commit
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Set up Node.js 24.22.2
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
+        with:
+          node-version: 24.22.2
+          package-manager-cache: false
+      - name: Verify exact Node.js version
+        run: test "$(node --version)" = "v24.22.2"
+      - name: Run visual quality regression tests
+        run: npm test
+      - name: Validate README image references and SVG safety
+        run: npm run validate:readme-visuals
