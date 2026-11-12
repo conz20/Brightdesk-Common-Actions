@@ -10,14 +10,41 @@ function getAttribute(tag, name) {
   return match ? (match[2] ?? match[3] ?? match[4] ?? '') : null;
 }
 
+function normalizeReferenceLabel(label) {
+  return label.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
 function collectImages(markdown) {
   const images = [];
+  const definitions = new Map();
+
+  for (const match of markdown.matchAll(/^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?[ \t]*$/gm)) {
+    definitions.set(normalizeReferenceLabel(match[1]), match[2] ?? match[3]);
+  }
+
   for (const match of markdown.matchAll(/<img\b[^>]*>/gi)) {
     images.push({ source: getAttribute(match[0], 'src'), alt: getAttribute(match[0], 'alt'), kind: 'HTML img' });
   }
   for (const match of markdown.matchAll(/!\[([^\]]*)\]\((<[^>]+>|[^\s)]+)(?:\s+["'][^"']*["'])?\)/g)) {
     images.push({ source: match[2].replace(/^<|>$/g, ''), alt: match[1], kind: 'Markdown image' });
   }
+  for (const match of markdown.matchAll(/!\[([^\]]*)\][ \t]*\[([^\]]*)\]/g)) {
+    const label = normalizeReferenceLabel(match[2] || match[1]);
+    images.push({
+      source: definitions.get(label) ?? null,
+      alt: match[1],
+      kind: 'Markdown reference image'
+    });
+  }
+  for (const match of markdown.matchAll(/!\[([^\]]+)\](?![ \t]*(?:\(|\[))/g)) {
+    const label = normalizeReferenceLabel(match[1]);
+    images.push({
+      source: definitions.get(label) ?? null,
+      alt: match[1],
+      kind: 'Markdown shortcut reference image'
+    });
+  }
+
   return images;
 }
 
