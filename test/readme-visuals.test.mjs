@@ -70,3 +70,14 @@ test('checks nested README files using paths relative to each README', async (t)
   assert.equal(result.readmeCount, 2);
   assert.equal(result.imageCount, 1);
 });
+
+test('rejects missing image files referenced with Markdown reference syntax', async (t) => {
+  const root = await fixture(t, [
+    '![Workflow diagram][workflow-diagram]',
+    '',
+    '[workflow-diagram]: assets/missing-diagram.svg'
+  ].join('\\n'));
+  const result = await validateReadmeVisuals(root);
+  assert.match(result.errors.join(' '), /does not exist/);
+  assert.equal(result.imageCount, 1);
+});
