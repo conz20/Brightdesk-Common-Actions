@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { validateReadmeVisuals } from '../scripts/validate-readme-visuals.mjs';
@@ -99,4 +99,10 @@ test('accepts full, collapsed and shortcut reference-style images', async (t) =>
   const result = await validateReadmeVisuals(root);
   assert.deepEqual(result.errors, []);
   assert.equal(result.imageCount, 3);
+});
+
+test('visual quality workflow checks out and verifies the exact event commit', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/visual-quality.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /ref:\\s*\\$\\{\\{\\s*github\\.event\\.pull_request\\.head\\.sha\\s*\\|\\|\\s*github\\.sha\\s*\\}\\}/);
+  assert.match(workflow, /git rev-parse HEAD/);
 });
