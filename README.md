@@ -8,7 +8,7 @@ Brightdesk customer software is desktop-only for Windows, macOS and Linux. The a
 
 ## Implemented: README visual quality gate
 
-The first shared quality gate is implemented on this branch:
+The first shared quality gate is implemented and merged into `main`. It currently validates this repository; product-repository adoption remains separate work.
 
 - Checks every local image referenced by every Markdown `README` file in the repository exists at the path relative to that README.
 - Requires descriptive alternative text for HTML and Markdown images.
@@ -48,6 +48,17 @@ This gate checks reference integrity and basic SVG safety. It does **not** prove
 
 This is engineering infrastructure, not a customer product. AI prompts, model adapters, agent orchestration and AI-specific validation remain in private Brightdesk-AI. Use least-privilege permissions, pin third-party actions to immutable commit SHAs, avoid secrets where possible and never expose private source or raw logs in public artifacts.
 
+## Contribution and completion standard
+
+- Develop changes on a feature branch and submit a pull request.
+- Do not bypass required checks or merge unverified changes.
+- Keep tests, documentation and implementation aligned.
+- Mark a capability complete only when the relevant exact commit has passed its required verification.
+- Do not replace existing product workflows in bulk; migrate one consumer at a time and preserve working checks.
+
 ## Next rollout
 
-After this workflow passes its own tests, migrate the visual-reference check into the Suite and ten product repositories without replacing their existing working checks. Then add exact-build screenshot capture and evidence registration to the native product verification workflows. A shared check is not considered adopted until a real consumer repository passes it.
+- Migrate the README visual-reference check into the Suite and ten product repositories only after review, without replacing their existing working checks.
+- Add exact-build screenshot capture and evidence registration to native product verification workflows.
+- Resolve private cross-repository action access through an explicitly authorised method before adopting the shared Node setup action. Do not change visibility, permissions, credentials or secrets to bypass the current access restriction.
+- A shared check is not considered adopted until a real consumer repository passes it.
