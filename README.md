@@ -26,6 +26,29 @@ npm run validate:readme-visuals
 
 This gate checks reference integrity and basic SVG safety. It does **not** prove that a screenshot came from a running application, that the pictured feature works, or that an asset is legally cleared. Those claims require the Brightdesk-Assets manifest, exact tested-build evidence and human review.
 
+## Proposed composite Node.js setup action
+
+The review branch adds `actions/setup-node-24`, a reusable composite action for Brightdesk's exact Node.js **24.22.2** runtime.
+
+- Pins `actions/setup-node` to an immutable commit.
+- Verifies `node --version` after setup and fails if the runtime is not exactly `v24.22.2`.
+- Exposes only an optional package-manager cache input; callers should enable it only when a lock file is present.
+- Tests the action from this repository's own workflow using the existing private macOS ARM64 runner and `contents: read` permission only.
+- Combines the action checks with the existing README visual validator; neither check replaces the other.
+
+**Adoption status:** The action is not yet merged into `main` and is not yet adopted by a product repository. Its earlier branch self-test passed, but this refreshed branch requires its own exact-head CI result. The Pages consumer pilot confirmed that GitHub currently denies cross-repository access to this private action. Do not change repository visibility, permissions, secrets or settings to bypass that restriction. Keep the pilot separate until an authorised access method is approved.
+
+For a same-repository fixture, the workflow uses:
+
+```yaml
+- name: Set up Brightdesk Node.js
+  uses: ./actions/setup-node-24
+  with:
+    package-manager-cache: 'false'
+```
+
+Consumer repositories must pin any approved cross-repository reference to an immutable commit or release tag. Do not use a moving branch.
+
 ## Permanent visual documentation rules
 
 - Use original Brightdesk artwork and branding. Do not copy Microsoft, Adobe or other third-party logos, product icons, screenshots, code or trade dress.
