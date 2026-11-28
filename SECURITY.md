@@ -24,3 +24,9 @@ Bright Desk software is intended to remain local-first. Security changes must no
 ## Repository access
 
 A report, issue, pull request, fork, or contribution does not grant repository access. Collaboration permissions remain repository-specific and require explicit Bright Desk owner approval.
+
+
+## Common Actions repository scope
+
+
+This is engineering infrastructure, not a customer product. AI prompts, model adapters, agent orchestration and AI-specific validation remain in private Brightdesk-AI. Use least-privilege permissions, pin third-party actions to immutable commit SHAs, avoid secrets where possible and never expose private source or raw logs in public artifacts.
