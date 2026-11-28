@@ -24,7 +24,7 @@ npm test
 npm run validate:readme-visuals
 ```
 
-This gate checks reference integrity and basic SVG safety. It does **not** prove that a screenshot came from a running application, that the pictured feature works, or that an asset is legally cleared. Those claims require the Brightdesk-Assets manifest, exact tested-build evidence and human review.
+This gate checks reference integrity and basic SVG safety. It does **not** prove that a screenshot came from a running application, or that the pictured feature works. Those claims require the exact tested-build evidence and human review.
 
 ## Permanent visual documentation rules
 
@@ -41,12 +41,8 @@ This gate checks reference integrity and basic SVG safety. It does **not** prove
 - **Brightdesk-Common-Actions:** reusable non-AI CI checks and workflows.
 - **Brightdesk-Assets:** approved artwork, screenshot files, provenance, rights evidence and screenshot verification records.
 - **Brightdesk-Design-System:** design tokens, reusable UI components and visual/interaction standards.
-- **Brightdesk-Fonts:** font binaries, provenance and licence records.
+- **Brightdesk-Fonts:** font binaries, source records and catalogue metadata.
 - **Brightdesk-Type-Preview:** local font-preview contracts and generation.
-
-## Scope and security
-
-This is engineering infrastructure, not a customer product. AI prompts, model adapters, agent orchestration and AI-specific validation remain in private Brightdesk-AI. Use least-privilege permissions, pin third-party actions to immutable commit SHAs, avoid secrets where possible and never expose private source or raw logs in public artifacts.
 
 ## Contribution and completion standard
 
