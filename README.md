@@ -15,7 +15,7 @@ The first shared quality gate is implemented and merged into `main`. It currentl
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
 - Runs the regression suite with Node.js **24.22.2**.
-- Uses a private self-hosted macOS ARM64 runner and pinned GitHub Actions. It does not request paid hosted runners.
+- Uses GitHub-hosted Ubuntu and pinned GitHub Actions. It does not require a personal computer, self-hosted runner or paid overage.
 
 Run locally:
 
