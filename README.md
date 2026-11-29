@@ -14,7 +14,7 @@ The first shared quality gate is implemented and merged into `main`. It currentl
 - Requires descriptive alternative text for HTML and Markdown images.
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
-- Runs the regression suite with Node.js **24.22.2**.
+- Runs the regression suite with Node.js **24.22.3**.
 - Uses a private self-hosted macOS ARM64 runner and pinned GitHub Actions. It does not request paid hosted runners.
 
 Run locally:
@@ -28,10 +28,10 @@ This gate checks reference integrity and basic SVG safety. It does **not** prove
 
 ## Proposed composite Node.js setup action
 
-The review branch adds `actions/setup-node-24`, a reusable composite action for Brightdesk's exact Node.js **24.22.2** runtime.
+The review branch adds `actions/setup-node-24`, a reusable composite action for Brightdesk's exact Node.js **24.22.3** runtime.
 
 - Pins `actions/setup-node` to an immutable commit.
-- Verifies `node --version` after setup and fails if the runtime is not exactly `v24.22.2`.
+- Verifies `node --version` after setup and fails if the runtime is not exactly `v24.22.3`.
 - Exposes only an optional package-manager cache input; callers should enable it only when a lock file is present.
 - Tests the action from this repository's own workflow using the existing private macOS ARM64 runner and `contents: read` permission only.
 - Combines the action checks with the existing README visual validator; neither check replaces the other.
