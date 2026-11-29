@@ -38,7 +38,7 @@ test('the quality workflow uses the private macOS ARM64 runner and permits a run
 
 test('the action and fixture workflow meet the shared contract', () => {
   const result = verifyActionContract({ rootDir: root });
-  assert.equal(result.nodeVersion, '24.22.2');
+  assert.equal(result.nodeVersion, '24.22.3');
   assert.equal(result.setupNodePinned, true);
   assert.equal(result.selfConsumptionConfigured, true);
   assert.equal('selfTested' in result, false);
