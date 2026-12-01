@@ -25,7 +25,7 @@ concurrency:
 jobs:
   visual-quality:
     name: Validate README visual assets
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -36,13 +36,13 @@ jobs:
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-      - name: Set up Node.js 24.22.2
+      - name: Set up Node.js 26.14.0
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
         with:
-          node-version: 24.22.2
+          node-version: 26.14.0
           package-manager-cache: false
       - name: Verify exact Node.js version
-        run: test "$(node --version)" = "v24.22.2"
+        run: test "$(node --version)" = "v26.14.0"
       - name: Run visual quality regression tests
         run: npm test
       - name: Validate README image references and SVG safety
