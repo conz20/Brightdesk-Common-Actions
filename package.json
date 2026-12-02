@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reusable, non-AI quality checks for Brightdesk repositories.",
+  "description": "Reusable, non-AI quality checks and pinned GitHub Actions for Brightdesk repositories.",
   "engines": {
-    "node": "26.13.1"
+    "node": "26.14.0"
   },
   "scripts": {
     "test": "node --test",
-    "validate:readme-visuals": "node scripts/validate-readme-visuals.mjs"
+    "validate:readme-visuals": "node scripts/validate-readme-visuals.mjs",
+    "check:node": "node scripts/check-node-version.mjs",
+    "check": "node --check scripts/verify-action-contract.mjs",
+    "verify": "node scripts/verify-action-contract.mjs"
   }
 }
