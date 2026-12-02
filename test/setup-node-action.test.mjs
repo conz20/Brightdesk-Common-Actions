@@ -56,6 +56,7 @@ test('the contract rejects permissions beyond contents: read', t => {
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
   fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-26'), { recursive: true });
   fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, 'scripts'), { recursive: true });
   fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
   fs.copyFileSync(path.join(root, 'scripts/check-node-version.mjs'), path.join(tempRoot, 'scripts', 'check-node-version.mjs'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
