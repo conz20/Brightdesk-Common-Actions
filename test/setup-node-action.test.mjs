@@ -83,3 +83,12 @@ test('the contract rejects job-level permission overrides', t => {
   fs.writeFileSync(workflowPath, workflow);
   assert.throws(() => verifyActionContract({ rootDir: tempRoot }), /job-level permissions are not allowed/i);
 });
+
+test('the reusable and visual workflows pin the latest approved setup-node v7.2.0 commit', () => {
+  const expectedSha = '8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce';
+  const action = fs.readFileSync(path.join(root, 'actions/setup-node-26/action.yml'), 'utf8');
+  const visualWorkflow = fs.readFileSync(path.join(root, '.github/workflows/visual-quality.yml'), 'utf8');
+  assert.ok(action.includes('actions/setup-node@' + expectedSha));
+  assert.ok(visualWorkflow.includes('actions/setup-node@' + expectedSha));
+  assert.match(visualWorkflow, /node-version:\\s*26\\.14\\.0/);
+});
