@@ -1,0 +1,37 @@
+name: Brightdesk Common Actions quality
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_included_compute_available:
+        description: "Confirm included GitHub Actions compute is available; this run must not create paid overage."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Verify reusable action contracts
+    if: inputs.confirm_included_compute_available == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out Brightdesk Common Actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+      - name: Use the reusable Brightdesk Node.js action
+        uses: ./actions/setup-node-26
+        with:
+          package-manager-cache: 'false'
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify the required Node.js runtime
+        run: npm run check:node
+      - name: Check verifier syntax
+        run: npm run check
+      - name: Run composite action contract tests
+        run: npm test
+      - name: Verify the reusable action and fixture workflow
+        run: npm run verify
