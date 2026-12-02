@@ -13,16 +13,16 @@ function fail(message) {
 }
 
 export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
-  const actionPath = path.join(rootDir, 'actions', 'setup-node-24', 'action.yml');
+  const actionPath = path.join(rootDir, 'actions', 'setup-node-26', 'action.yml');
   const workflowPath = path.join(rootDir, '.github', 'workflows', 'quality.yml');
   const action = fs.readFileSync(actionPath, 'utf8');
   const workflow = fs.readFileSync(workflowPath, 'utf8');
 
-  if (!/^  using:\s*composite\s*$/m.test(action)) fail('setup-node-24 must be a composite action.');
+  if (!/^  using:\s*composite\s*$/m.test(action)) fail('setup-node-26 must be a composite action.');
   if (!action.includes('actions/setup-node@' + SETUP_NODE_SHA)) fail('setup-node must be pinned to the approved immutable commit.');
-  if (!/node-version:\s*['"]?24\.22\.2['"]?/m.test(action)) fail('the action must install Node.js 24.22.3.');
+  if (!/node-version:\s*['"]?26\.14\.0['"]?/m.test(action)) fail('the action must install Node.js 26.14.0.');
   if (!/package-manager-cache:\s*\$\{\{\s*inputs\.package-manager-cache\s*\}\}/m.test(action)) fail('the optional package-manager cache input is not wired through.');
-  if (!/actual="\$\(node --version\)"/.test(action) || !/expected='v24\.22\.2'/.test(action)) fail('the composite action must check the exact runtime after setup.');
+  if (!/actual="\$\(node --version\)"/.test(action) || !/expected='v26\.14\.0'/.test(action)) fail('the composite action must check the exact runtime after setup.');
 
   const permissionDeclarations = [...workflow.matchAll(/^([ \t]*)permissions\s*:/gm)];
   if (permissionDeclarations.length !== 1 || permissionDeclarations[0][1] !== '') {
@@ -35,7 +35,7 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
   if (permissionEntries.length !== 1 || permissionEntries[0] !== 'contents: read') {
     fail('the fixture workflow must use contents: read only.');
   }
-  if (!/uses:\s*\.\/actions\/setup-node-24/m.test(workflow)) fail('the fixture workflow must execute the local composite action.');
+  if (!/uses:\s*\.\/actions\/setup-node-26/m.test(workflow)) fail('the fixture workflow must execute the local composite action.');
   if (!/npm ci --no-audit --no-fund/.test(workflow)) fail('the fixture workflow must install from its lock file.');
   if (!/npm test/.test(workflow)) fail('the fixture workflow must run the action contract tests.');
 
@@ -50,7 +50,7 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
     fail('the quality workflow must not request a GitHub-hosted runner.');
   }
 
-  return { nodeVersion: '24.22.3', setupNodePinned: true, selfConsumptionConfigured: true, privateRunner: true };
+  return { nodeVersion: '26.14.0', setupNodePinned: true, selfConsumptionConfigured: true, privateRunner: true };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
