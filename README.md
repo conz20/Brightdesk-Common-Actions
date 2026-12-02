@@ -15,7 +15,7 @@ The first shared quality gate is implemented and merged into `main`. It currentl
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
 - Runs the regression suite with Node.js **26.14.0**.
-- Uses a private self-hosted macOS ARM64 runner and pinned GitHub Actions. It does not request paid hosted runners.
+- Uses a standard GitHub-hosted Ubuntu runner and pinned GitHub Actions. It does not depend on the owner's computer or a self-hosted runner.
 
 Run locally:
 
@@ -33,10 +33,10 @@ The review branch adds `actions/setup-node-26`, a reusable composite action for 
 - Pins `actions/setup-node` to an immutable commit.
 - Verifies `node --version` after setup and fails if the runtime is not exactly `v26.14.0`.
 - Exposes only an optional package-manager cache input; callers should enable it only when a lock file is present.
-- Tests the action from this repository's own workflow using the existing private macOS ARM64 runner and `contents: read` permission only.
-- Combines the action checks with the existing README visual validator; neither check replaces the other.
+- Tests the action from this repository's manual GitHub-hosted Ubuntu workflow with `contents: read` permission only. The job is gated by an explicit owner confirmation that included compute is available; it has no automatic PR or push trigger.
+- Keeps the composite-action contract check separate from the existing README visual validator; each workflow has a distinct purpose.
 
-**Adoption status:** The action is not yet merged into `main` and is not yet adopted by a product repository. Its earlier branch self-test passed, but this refreshed branch requires its own exact-head CI result. The Pages consumer pilot confirmed that GitHub currently denies cross-repository access to this private action. Do not change repository visibility, permissions, secrets or settings to bypass that restriction. Keep the pilot separate until an authorised access method is approved.
+**Adoption status:** The action is not yet merged into `main` and is not yet adopted by a product repository. A previous branch self-test is historical only; this exact branch still requires successful verification. The Pages consumer pilot confirmed that GitHub currently denies cross-repository access to this private action. Do not change repository visibility, permissions, secrets or settings to bypass that restriction. Keep the pilot separate until an authorised access method is approved.
 
 For a same-repository fixture, the workflow uses:
 
