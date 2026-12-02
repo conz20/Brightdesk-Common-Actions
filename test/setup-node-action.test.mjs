@@ -23,6 +23,9 @@ test('the repository quality workflow exercises its own composite action', () =>
   assert.match(workflow, /uses:\s*\.\/actions\/setup-node-26/);
   assert.match(workflow, /npm ci/);
   assert.match(workflow, /npm test/);
+  assert.match(workflow, /confirm_included_compute_available/);
+  assert.match(workflow, /if:\\s*inputs\\.confirm_included_compute_available == true/);
+  assert.doesNotMatch(workflow, /^\\s{2}(pull_request|push):/m);
 });
 
 test('the action quality workflow uses a standard GitHub-hosted runner only', () => {
