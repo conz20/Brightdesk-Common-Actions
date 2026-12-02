@@ -29,7 +29,7 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
   if (!action.includes('inputs.package-manager-cache')) fail('the optional package-manager cache input is not wired through.');
   if (!runtimeCheck.includes("const expected = 'v" + NODE_VERSION + "';")) fail('the runtime assertion must require the same exact Node.js version as the composite action.');
   if (!visualWorkflow.includes('actions/setup-node@' + SETUP_NODE_SHA)) fail('the visual-quality workflow must use the same current immutable setup-node pin.');
-  if (!/node-version:\\s*26\\.14\\.0/m.test(visualWorkflow)) fail('the visual-quality workflow must use Node.js ' + NODE_VERSION + '.');
+  if (!/node-version:\s*26\.14\.0/m.test(visualWorkflow)) fail('the visual-quality workflow must use Node.js ' + NODE_VERSION + '.');
 
   const permissionDeclarations = [...workflow.matchAll(/^([ \t]*)permissions\s*:/gm)];
   if (permissionDeclarations.length !== 1 || permissionDeclarations[0][1] !== '') {
