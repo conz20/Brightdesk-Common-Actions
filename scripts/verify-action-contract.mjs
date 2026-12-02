@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(SCRIPT_DIR, '..');
-const SETUP_NODE_SHA = '949feb2413d6458794dcd2491c4babbbce0c15c1';
+const SETUP_NODE_SHA = '8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce';
 const NODE_VERSION = '26.14.0';
 const GITHUB_HOSTED_RUNNER = 'ubuntu-latest';
 
@@ -17,15 +17,19 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
   const actionPath = path.join(rootDir, 'actions', 'setup-node-26', 'action.yml');
   const workflowPath = path.join(rootDir, '.github', 'workflows', 'quality.yml');
   const runtimeCheckPath = path.join(rootDir, 'scripts', 'check-node-version.mjs');
+  const visualWorkflowPath = path.join(rootDir, '.github', 'workflows', 'visual-quality.yml');
   const action = fs.readFileSync(actionPath, 'utf8');
   const workflow = fs.readFileSync(workflowPath, 'utf8');
   const runtimeCheck = fs.readFileSync(runtimeCheckPath, 'utf8');
+  const visualWorkflow = fs.readFileSync(visualWorkflowPath, 'utf8');
 
   if (!/^  using:\s*composite\s*$/m.test(action)) fail('setup-node-26 must be a composite action.');
   if (!action.includes('actions/setup-node@' + SETUP_NODE_SHA)) fail('setup-node must be pinned to the approved immutable commit.');
   if (!/node-version:\s*['"]?26\.14\.0['"]?/m.test(action)) fail('the action must install Node.js ' + NODE_VERSION + '.');
   if (!action.includes('inputs.package-manager-cache')) fail('the optional package-manager cache input is not wired through.');
   if (!runtimeCheck.includes("const expected = 'v" + NODE_VERSION + "';")) fail('the runtime assertion must require the same exact Node.js version as the composite action.');
+  if (!visualWorkflow.includes('actions/setup-node@' + SETUP_NODE_SHA)) fail('the visual-quality workflow must use the same current immutable setup-node pin.');
+  if (!/node-version:\\s*26\\.14\\.0/m.test(visualWorkflow)) fail('the visual-quality workflow must use Node.js ' + NODE_VERSION + '.');
 
   const permissionDeclarations = [...workflow.matchAll(/^([ \t]*)permissions\s*:/gm)];
   if (permissionDeclarations.length !== 1 || permissionDeclarations[0][1] !== '') {
