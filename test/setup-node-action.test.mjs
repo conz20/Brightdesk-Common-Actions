@@ -9,10 +9,10 @@ import { verifyActionContract } from '../scripts/verify-action-contract.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('the reusable composite action pins the Brightdesk Node.js version', () => {
-  const action = fs.readFileSync(path.join(root, 'actions/setup-node-24/action.yml'), 'utf8');
+  const action = fs.readFileSync(path.join(root, 'actions/setup-node-26/action.yml'), 'utf8');
   assert.match(action, /using:\s*composite/);
   assert.match(action, /actions\/setup-node@[a-f0-9]{40}/);
-  assert.match(action, /node-version:\s*["']?24\.22\.2/);
+  assert.match(action, /node-version:\s*["']?26\.14\.0/);
   assert.match(action, /package-manager-cache:\s*\$\{\{\s*inputs\.package-manager-cache\s*\}\}/);
   assert.match(action, /node --version/);
 });
@@ -38,11 +38,20 @@ test('the quality workflow uses the private macOS ARM64 runner and permits a run
 
 test('the action and fixture workflow meet the shared contract', () => {
   const result = verifyActionContract({ rootDir: root });
-  assert.equal(result.nodeVersion, '24.22.3');
+  assert.equal(result.nodeVersion, '26.14.0');
   assert.equal(result.setupNodePinned, true);
   assert.equal(result.selfConsumptionConfigured, true);
   assert.equal('selfTested' in result, false);
   assert.equal(result.privateRunner, true);
+});
+
+test('package metadata, lockfile and runtime selectors share the current Node.js LTS pin', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(lock.packages[''].engines.node, '26.14.0');
+  assert.equal(fs.readFileSync(path.join(root, '.node-version'), 'utf8').trim(), '26.14.0');
+  assert.equal(fs.readFileSync(path.join(root, '.nvmrc'), 'utf8').trim(), '26.14.0');
 });
 
 test('the contract rejects permissions beyond contents: read', t => {
@@ -50,7 +59,7 @@ test('the contract rejects permissions beyond contents: read', t => {
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
   fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-24'), { recursive: true });
   fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
-  fs.copyFileSync(path.join(root, 'actions/setup-node-24/action.yml'), path.join(tempRoot, 'actions/setup-node-24/action.yml'));
+  fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
     .replace('  contents: read\n', '  contents: read\n  packages: write\n');
@@ -63,7 +72,7 @@ test('the contract rejects job-level permission overrides', t => {
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
   fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-24'), { recursive: true });
   fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
-  fs.copyFileSync(path.join(root, 'actions/setup-node-24/action.yml'), path.join(tempRoot, 'actions/setup-node-24/action.yml'));
+  fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
     .replace('    name: Verify reusable action contracts\n', '    name: Verify reusable action contracts\n    permissions:\n      contents: write\n');
