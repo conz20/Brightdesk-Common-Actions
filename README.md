@@ -14,7 +14,7 @@ The first shared quality gate is implemented and merged into `main`. It currentl
 - Requires descriptive alternative text for HTML and Markdown images.
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
-- Runs the regression suite with Node.js **26.13.1**.
+- Runs the regression suite with Node.js **26.14.0**.
 - Uses GitHub-hosted Ubuntu and immutable GitHub Actions pins. It does not depend on the owner's computer or a third-party hosted runner.
 
 Run locally:
@@ -25,6 +25,19 @@ npm run validate:readme-visuals
 ```
 
 This gate checks reference integrity and basic SVG safety. It does **not** prove that a screenshot came from a running application, that the pictured feature works, or that an asset is legally cleared. Those claims require the Brightdesk-Assets manifest, exact tested-build evidence and human review.
+
+
+## Proposed composite Node.js setup action
+
+This review branch adds `actions/setup-node-26`, a reusable composite action pinned to Node.js **26.14.0 LTS** and immutable `actions/setup-node` v7.1.0.
+
+- Verifies the exact installed runtime after setup.
+- Keeps package-manager caching optional and disabled by default.
+- Uses only `contents: read` permissions.
+- Its contract workflow is manual-only, uses GitHub-hosted Ubuntu, and requires an explicit confirmation that included Actions compute is available. It does not use personal/self-hosted runners or enable paid overage.
+- This private action is not adopted by product repositories. The earlier Pages consumer attempt was denied cross-repository access; no visibility, permission, credential or secret change is proposed to bypass that restriction.
+
+The shared action is not considered adopted until an authorised access method is reviewed and a real consumer passes its exact-head checks.
 
 ## Permanent visual documentation rules
 
@@ -66,4 +79,4 @@ This is engineering infrastructure, not a customer product. AI prompts, model ad
 
 ## Current development runtime
 
-The current quality-check runtime is Node.js **26.13.1 LTS**, pinned in the package manifest and GitHub-hosted workflow.
+The current quality-check runtime is Node.js **26.14.0 LTS**, pinned in the package manifest and GitHub-hosted workflow.
