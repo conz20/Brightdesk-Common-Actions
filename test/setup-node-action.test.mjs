@@ -20,7 +20,7 @@ test('the reusable composite action pins the Brightdesk Node.js version', () => 
 test('the repository quality workflow exercises its own composite action', () => {
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8');
   assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/);
-  assert.match(workflow, /uses:\s*\.\/actions\/setup-node-24/);
+  assert.match(workflow, /uses:\s*\.\/actions\/setup-node-26/);
   assert.match(workflow, /npm ci/);
   assert.match(workflow, /npm test/);
 });
@@ -57,7 +57,7 @@ test('package metadata, lockfile and runtime selectors share the current Node.js
 test('the contract rejects permissions beyond contents: read', t => {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-common-actions-'));
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-24'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-26'), { recursive: true });
   fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
   fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
@@ -70,7 +70,7 @@ test('the contract rejects permissions beyond contents: read', t => {
 test('the contract rejects job-level permission overrides', t => {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-common-actions-'));
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-24'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-26'), { recursive: true });
   fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
   fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
