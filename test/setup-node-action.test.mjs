@@ -90,5 +90,5 @@ test('the reusable and visual workflows pin the latest approved setup-node v7.2.
   const visualWorkflow = fs.readFileSync(path.join(root, '.github/workflows/visual-quality.yml'), 'utf8');
   assert.ok(action.includes('actions/setup-node@' + expectedSha));
   assert.ok(visualWorkflow.includes('actions/setup-node@' + expectedSha));
-  assert.match(visualWorkflow, /node-version:\\s*26\\.14\\.0/);
+  assert.match(visualWorkflow, /node-version:\s*26\.14\.0/);
 });
