@@ -14,8 +14,8 @@ The first shared quality gate is implemented and merged into `main`. It currentl
 - Requires descriptive alternative text for HTML and Markdown images.
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
-- Runs the regression suite with Node.js **24.22.2**.
-- Uses a private self-hosted macOS ARM64 runner and pinned GitHub Actions. It does not request paid hosted runners.
+- Runs the regression suite with Node.js **26.13.1**.
+- Uses GitHub-hosted Ubuntu and immutable GitHub Actions pins. It does not depend on the owner's computer or a third-party hosted runner.
 
 Run locally:
 
@@ -62,3 +62,8 @@ This is engineering infrastructure, not a customer product. AI prompts, model ad
 - Add exact-build screenshot capture and evidence registration to native product verification workflows.
 - Resolve private cross-repository action access through an explicitly authorised method before adopting the shared Node setup action. Do not change visibility, permissions, credentials or secrets to bypass the current access restriction.
 - A shared check is not considered adopted until a real consumer repository passes it.
+
+
+## Current development runtime
+
+The current quality-check runtime is Node.js **26.13.1 LTS**, pinned in the package manifest and GitHub-hosted workflow.
