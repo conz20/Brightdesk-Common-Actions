@@ -14,7 +14,7 @@ The first shared quality gate is implemented and merged into `main`. It currentl
 - Requires descriptive alternative text for HTML and Markdown images.
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
-- Runs the regression suite with Node.js **26.13.1**.
+- Runs the regression suite with Node.js **26.14.0 LTS**.
 - Uses GitHub-hosted Ubuntu and immutable GitHub Actions pins. It does not depend on the owner's computer or a third-party hosted runner.
 
 Run locally:
