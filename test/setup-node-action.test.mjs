@@ -25,33 +25,30 @@ test('the repository quality workflow exercises its own composite action', () =>
   assert.match(workflow, /npm test/);
 });
 
-test('the quality workflow uses the private macOS ARM64 runner and permits a runner-specific label', () => {
+test('the action quality workflow uses a standard GitHub-hosted runner only', () => {
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8');
-  const match = workflow.match(/^\s*runs-on:\s*\[([^\]]+)\]\s*$/m);
-  assert.ok(match, 'the quality workflow must declare an explicit runner label list');
-  const labels = match[1].split(',').map((label) => label.trim());
-  for (const required of ['self-hosted', 'macOS', 'ARM64']) {
-    assert.ok(labels.includes(required), `the runner must include the ${required} label`);
-  }
-  assert.doesNotMatch(workflow, /ubuntu-latest|windows-latest|macos-latest/);
+  assert.match(workflow, /^\s*runs-on:\s*ubuntu-latest\s*$/m);
+  assert.doesNotMatch(workflow, /\bself-hosted\b|\bmacOS\b|\bARM64\b|windows-latest|macos-latest/);
 });
 
 test('the action and fixture workflow meet the shared contract', () => {
   const result = verifyActionContract({ rootDir: root });
   assert.equal(result.nodeVersion, '26.14.0');
   assert.equal(result.setupNodePinned, true);
-  assert.equal(result.selfConsumptionConfigured, true);
+  assert.equal(result.githubHostedRunner, true);
+  assert.equal(result.privateRunner, false);
   assert.equal('selfTested' in result, false);
-  assert.equal(result.privateRunner, true);
 });
 
-test('package metadata, lockfile and runtime selectors share the current Node.js LTS pin', () => {
+test('package metadata, lockfile, selectors and runtime check share the current Node.js LTS pin', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+  const runtimeCheck = fs.readFileSync(path.join(root, 'scripts/check-node-version.mjs'), 'utf8');
   assert.equal(manifest.engines.node, '26.14.0');
   assert.equal(lock.packages[''].engines.node, '26.14.0');
   assert.equal(fs.readFileSync(path.join(root, '.node-version'), 'utf8').trim(), '26.14.0');
   assert.equal(fs.readFileSync(path.join(root, '.nvmrc'), 'utf8').trim(), '26.14.0');
+  assert.match(runtimeCheck, /const expected = ['"]v26\.14\.0['"]/);
 });
 
 test('the contract rejects permissions beyond contents: read', t => {
@@ -60,6 +57,7 @@ test('the contract rejects permissions beyond contents: read', t => {
   fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-26'), { recursive: true });
   fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
   fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
+  fs.copyFileSync(path.join(root, 'scripts/check-node-version.mjs'), path.join(tempRoot, 'scripts', 'check-node-version.mjs'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
     .replace('  contents: read\n', '  contents: read\n  packages: write\n');
@@ -73,6 +71,7 @@ test('the contract rejects job-level permission overrides', t => {
   fs.mkdirSync(path.join(tempRoot, 'actions', 'setup-node-26'), { recursive: true });
   fs.mkdirSync(path.join(tempRoot, '.github', 'workflows'), { recursive: true });
   fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
+  fs.copyFileSync(path.join(root, 'scripts/check-node-version.mjs'), path.join(tempRoot, 'scripts', 'check-node-version.mjs'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
     .replace('    name: Verify reusable action contracts\n', '    name: Verify reusable action contracts\n    permissions:\n      contents: write\n');
