@@ -24,8 +24,8 @@ test('the repository quality workflow exercises its own composite action', () =>
   assert.match(workflow, /npm ci/);
   assert.match(workflow, /npm test/);
   assert.match(workflow, /confirm_included_compute_available/);
-  assert.match(workflow, /if:\\s*inputs\\.confirm_included_compute_available == true/);
-  assert.doesNotMatch(workflow, /^\\s{2}(pull_request|push):/m);
+  assert.ok(workflow.includes('if: inputs.confirm_included_compute_available == true'));
+  assert.equal(workflow.includes('\n  pull_request:') || workflow.includes('\n  push:'), false);
 });
 
 test('the action quality workflow uses a standard GitHub-hosted runner only', () => {
