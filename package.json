@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Reusable, non-AI quality checks for Brightdesk repositories.",
   "engines": {
-    "node": "26.13.1"
+    "node": "26.14.0"
   },
   "scripts": {
     "test": "node --test",
