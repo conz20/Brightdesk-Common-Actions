@@ -1,11 +1,13 @@
 name: Brightdesk Common Actions quality
 
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      confirm_included_compute_available:
+        description: "Confirm included GitHub Actions compute is available; this run must not create paid overage."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,7 +15,9 @@ permissions:
 jobs:
   quality:
     name: Verify reusable action contracts
-    runs-on: [self-hosted, macOS, ARM64]
+    if: inputs.confirm_included_compute_available == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out Brightdesk Common Actions
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
