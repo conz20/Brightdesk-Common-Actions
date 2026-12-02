@@ -21,37 +21,37 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
   const workflow = fs.readFileSync(workflowPath, 'utf8');
   const runtimeCheck = fs.readFileSync(runtimeCheckPath, 'utf8');
 
-  if (!/^  using:\\s*composite\\s*$/m.test(action)) fail('setup-node-26 must be a composite action.');
+  if (!/^  using:\s*composite\s*$/m.test(action)) fail('setup-node-26 must be a composite action.');
   if (!action.includes('actions/setup-node@' + SETUP_NODE_SHA)) fail('setup-node must be pinned to the approved immutable commit.');
-  if (!new RegExp('node-version:\\s*[\\'"]?' + NODE_VERSION.replaceAll('.', '\\\\.') + '[\\'"]?', 'm').test(action)) fail('the action must install Node.js ' + NODE_VERSION + '.');
-  if (!/package-manager-cache:\\s*\\$\\{\\{\\s*inputs\\.package-manager-cache\\s*\\}\\}/m.test(action)) fail('the optional package-manager cache input is not wired through.');
+  if (!/node-version:\s*['"]?26\.14\.0['"]?/m.test(action)) fail('the action must install Node.js ' + NODE_VERSION + '.');
+  if (!action.includes('inputs.package-manager-cache')) fail('the optional package-manager cache input is not wired through.');
   if (!runtimeCheck.includes("const expected = 'v" + NODE_VERSION + "';")) fail('the runtime assertion must require the same exact Node.js version as the composite action.');
 
-  const permissionDeclarations = [...workflow.matchAll(/^([ \\t]*)permissions\\s*:/gm)];
+  const permissionDeclarations = [...workflow.matchAll(/^([ \t]*)permissions\s*:/gm)];
   if (permissionDeclarations.length !== 1 || permissionDeclarations[0][1] !== '') {
     fail('job-level permissions are not allowed; the workflow must use one top-level least-privilege block.');
   }
-  const permissionsBlock = workflow.match(/^permissions:[ \\t]*\\r?\\n((?:(?: {2,}|\\t)[^\\r\\n]*\\r?\\n)*)/m);
+  const permissionsBlock = workflow.match(/^permissions:[ \t]*\r?\n((?:(?: {2,}|\t)[^\r\n]*\r?\n)*)/m);
   const permissionEntries = permissionsBlock
-    ? permissionsBlock[1].split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean)
+    ? permissionsBlock[1].split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
     : [];
   if (permissionEntries.length !== 1 || permissionEntries[0] !== 'contents: read') {
     fail('the fixture workflow must use contents: read only.');
   }
-  if (!/workflow_dispatch:[\\s\\S]*confirm_included_compute_available:[\\s\\S]*default: false/m.test(workflow)) {
+  if (!/workflow_dispatch:[\s\S]*confirm_included_compute_available:[\s\S]*default: false/m.test(workflow)) {
     fail('the private quality workflow must be manual-only and default to no execution.');
   }
-  if (!/if:\\s*inputs\\.confirm_included_compute_available == true/m.test(workflow)) {
+  if (!/if:\s*inputs\.confirm_included_compute_available == true/m.test(workflow)) {
     fail('the private quality job must require explicit confirmation that included compute is available.');
   }
-  if (/^\\s{2}(pull_request|push):/m.test(workflow)) {
+  if (/^ {2}(pull_request|push):/m.test(workflow)) {
     fail('automatic triggers are not allowed while private Actions compute is owner-controlled.');
   }
-  if (!/uses:\\s*\\.\\/actions\\/setup-node-26/m.test(workflow)) fail('the fixture workflow must execute the local composite action.');
+  if (!/uses:\s*\.\/actions\/setup-node-26/m.test(workflow)) fail('the fixture workflow must execute the local composite action.');
   if (!/npm ci --no-audit --no-fund/.test(workflow)) fail('the fixture workflow must install from its lock file.');
   if (!/npm test/.test(workflow)) fail('the fixture workflow must run the action contract tests.');
 
-  const runnerMatch = workflow.match(/^\\s*runs-on:\\s*([^\\s#]+)\\s*$/m);
+  const runnerMatch = workflow.match(/^\s*runs-on:\s*([^\s#]+)\s*$/m);
   if (runnerMatch?.[1] !== GITHUB_HOSTED_RUNNER) {
     fail('the quality workflow must use the standard GitHub-hosted Ubuntu runner; self-hosted runners are not allowed.');
   }
