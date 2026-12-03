@@ -65,6 +65,7 @@ test('the contract rejects permissions beyond contents: read', t => {
   fs.copyFileSync(path.join(root, '.github/workflows/visual-quality.yml'), path.join(tempRoot, '.github/workflows/visual-quality.yml'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
+    .replace(/\r\n/g, '\n')
     .replace('  contents: read\n', '  contents: read\n  packages: write\n');
   fs.writeFileSync(workflowPath, workflow);
   assert.throws(() => verifyActionContract({ rootDir: tempRoot }), /contents: read only/i);
@@ -81,6 +82,7 @@ test('the contract rejects job-level permission overrides', t => {
   fs.copyFileSync(path.join(root, '.github/workflows/visual-quality.yml'), path.join(tempRoot, '.github/workflows/visual-quality.yml'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
+    .replace(/\r\n/g, '\n')
     .replace('    name: Verify reusable action contracts\n', '    name: Verify reusable action contracts\n    permissions:\n      contents: write\n');
   fs.writeFileSync(workflowPath, workflow);
   assert.throws(() => verifyActionContract({ rootDir: tempRoot }), /job-level permissions are not allowed/i);
