@@ -62,6 +62,7 @@ test('the contract rejects permissions beyond contents: read', t => {
   fs.mkdirSync(path.join(tempRoot, 'scripts'), { recursive: true });
   fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
   fs.copyFileSync(path.join(root, 'scripts/check-node-version.mjs'), path.join(tempRoot, 'scripts', 'check-node-version.mjs'));
+  fs.copyFileSync(path.join(root, '.github/workflows/visual-quality.yml'), path.join(tempRoot, '.github/workflows/visual-quality.yml'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
     .replace('  contents: read\n', '  contents: read\n  packages: write\n');
@@ -77,6 +78,7 @@ test('the contract rejects job-level permission overrides', t => {
   fs.mkdirSync(path.join(tempRoot, 'scripts'), { recursive: true });
   fs.copyFileSync(path.join(root, 'actions/setup-node-26/action.yml'), path.join(tempRoot, 'actions/setup-node-26/action.yml'));
   fs.copyFileSync(path.join(root, 'scripts/check-node-version.mjs'), path.join(tempRoot, 'scripts', 'check-node-version.mjs'));
+  fs.copyFileSync(path.join(root, '.github/workflows/visual-quality.yml'), path.join(tempRoot, '.github/workflows/visual-quality.yml'));
   const workflowPath = path.join(tempRoot, '.github/workflows/quality.yml');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/quality.yml'), 'utf8')
     .replace('    name: Verify reusable action contracts\n', '    name: Verify reusable action contracts\n    permissions:\n      contents: write\n');
