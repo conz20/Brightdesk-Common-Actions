@@ -36,13 +36,13 @@ jobs:
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-      - name: Set up Node.js 26.13.1
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
-          node-version: 26.13.1
+          node-version: 26.14.0
           package-manager-cache: false
       - name: Verify exact Node.js version
-        run: test "$(node --version)" = "v26.13.1"
+        run: test "$(node --version)" = "v26.14.0"
       - name: Run visual quality regression tests
         run: npm test
       - name: Validate README image references and SVG safety
