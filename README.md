@@ -1,5 +1,8 @@
 # Brightdesk Common Actions
 
+> **Portfolio contract:** This repository follows the [Brightdesk Portfolio Charter](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) alongside its repository-specific requirements.
+
+
 Reusable, non-AI quality checks and GitHub Actions for the Brightdesk repositories.
 
 ## Approved customer scope
