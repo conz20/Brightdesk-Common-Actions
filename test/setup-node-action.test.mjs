@@ -12,7 +12,7 @@ test('the reusable composite action pins the Brightdesk Node.js version', () => 
   const action = fs.readFileSync(path.join(root, 'actions/setup-node-26/action.yml'), 'utf8');
   assert.match(action, /using:\s*composite/);
   assert.match(action, /actions\/setup-node@[a-f0-9]{40}/);
-  assert.match(action, /node-version:\s*["']?26\.14\.0/);
+  assert.match(action, /node-version:\s*["']?26\.15\.1/);
   assert.match(action, /package-manager-cache:\s*\$\{\{\s*inputs\.package-manager-cache\s*\}\}/);
   assert.match(action, /node --version/);
 });
@@ -36,7 +36,7 @@ test('the action quality workflow uses a standard GitHub-hosted runner only', ()
 
 test('the action and fixture workflow meet the shared contract', () => {
   const result = verifyActionContract({ rootDir: root });
-  assert.equal(result.nodeVersion, '26.14.0');
+  assert.equal(result.nodeVersion, '26.15.1');
   assert.equal(result.setupNodePinned, true);
   assert.equal(result.githubHostedRunner, true);
   assert.equal(result.privateRunner, false);
@@ -47,11 +47,11 @@ test('package metadata, lockfile, selectors and runtime check share the current 
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   const runtimeCheck = fs.readFileSync(path.join(root, 'scripts/check-node-version.mjs'), 'utf8');
-  assert.equal(manifest.engines.node, '26.14.0');
-  assert.equal(lock.packages[''].engines.node, '26.14.0');
-  assert.equal(fs.readFileSync(path.join(root, '.node-version'), 'utf8').trim(), '26.14.0');
-  assert.equal(fs.readFileSync(path.join(root, '.nvmrc'), 'utf8').trim(), '26.14.0');
-  assert.match(runtimeCheck, /const expected = ['"]v26\.14\.0['"]/);
+  assert.equal(manifest.engines.node, '26.15.1');
+  assert.equal(lock.packages[''].engines.node, '26.15.1');
+  assert.equal(fs.readFileSync(path.join(root, '.node-version'), 'utf8').trim(), '26.15.1');
+  assert.equal(fs.readFileSync(path.join(root, '.nvmrc'), 'utf8').trim(), '26.15.1');
+  assert.match(runtimeCheck, /const expected = ['"]v26\.15\.1['"]/);
 });
 
 test('the contract rejects permissions beyond contents: read', t => {
@@ -94,5 +94,5 @@ test('the reusable and visual workflows pin the latest approved setup-node v7.2.
   const visualWorkflow = fs.readFileSync(path.join(root, '.github/workflows/visual-quality.yml'), 'utf8');
   assert.ok(action.includes('actions/setup-node@' + expectedSha));
   assert.ok(visualWorkflow.includes('actions/setup-node@' + expectedSha));
-  assert.match(visualWorkflow, /node-version:\s*26\.14\.0/);
+  assert.match(visualWorkflow, /node-version:\s*26\.15\.1/);
 });

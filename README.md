@@ -32,7 +32,7 @@ This gate checks reference integrity and basic SVG safety. It does **not** prove
 
 ## Proposed composite Node.js setup action
 
-This review branch adds `actions/setup-node-26`, a reusable composite action pinned to Node.js **26.14.0 LTS** and immutable `actions/setup-node` v7.2.0.
+This review branch adds `actions/setup-node-26`, a reusable composite action pinned to Node.js **26.15.1 LTS** and immutable `actions/setup-node` v7.2.0.
 
 - Verifies the exact installed runtime after setup.
 - Keeps package-manager caching optional and disabled by default.
@@ -82,4 +82,4 @@ This is engineering infrastructure, not a customer product. AI prompts, model ad
 
 ## Current development runtime
 
-The current quality-check runtime is Node.js **26.14.0 LTS**, pinned in the package manifest and GitHub-hosted workflow.
+The current quality-check runtime is Node.js **26.15.1 LTS**, pinned in the package manifest and GitHub-hosted workflow.
