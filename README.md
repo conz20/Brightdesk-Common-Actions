@@ -30,6 +30,15 @@ npm run validate:readme-visuals
 This gate checks reference integrity and basic SVG safety. It does **not** prove that a screenshot came from a running application, that the pictured feature works, or that an asset is legally cleared. Those claims require the Brightdesk-Assets manifest, exact tested-build evidence and human review.
 
 
+## Shared GitHub Actions workflow security review
+
+The separate manual quality workflow now includes two local, development-only checks:
+
+- **actionlint 1.7.12** validates workflow syntax and common workflow errors.
+- **zizmor 1.34.0** statically audits workflow definitions for GitHub Actions security risks. The official Linux binary is checksum-verified before execution.
+
+Both inspect this repository's checked-in workflow files; neither executes workflow code or requires code-scanning upload permissions. The quality workflow intentionally remains manually dispatched and requires the explicit included-compute confirmation. Do not enable paid overage or trigger it automatically.
+
 ## Proposed composite Node.js setup action
 
 This review branch adds `actions/setup-node-26`, a reusable composite action pinned to Node.js **26.15.1 LTS** and immutable `actions/setup-node` v7.2.0.
