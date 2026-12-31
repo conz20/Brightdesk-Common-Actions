@@ -20,3 +20,11 @@ test('workflow linting preserves the owner-confirmed no-paid-overage gate and re
   assert.doesNotMatch(workflow, /pull_request:/);
   assert.doesNotMatch(workflow, /workflow_dispatch:\s*\n\s+inputs:[\s\S]*?default:\s*true/);
 });
+
+
+test('manual quality workflow audits every workflow with checksum-pinned zizmor', () => {
+  assert.match(workflow, /Audit GitHub Actions workflows with zizmor 1\.34\.0/);
+  assert.match(workflow, /zizmor\/releases\/download\/v1\.34\.0\/zizmor-x86_64-unknown-linux-gnu\.tar\.gz/);
+  assert.match(workflow, /00033f081cb32597a3b65c1eb127d463fa2ea3a568ff3f0c0a0b7eeb4c0fed50/);
+  assert.match(workflow, /--strict-collection --min-severity low \.github\/workflows/);
+});
