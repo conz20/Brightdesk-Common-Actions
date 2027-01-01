@@ -13,6 +13,24 @@ function fail(message) {
   throw new Error('Common Actions contract: ' + message);
 }
 
+// Every step that checks out code must discard the job token afterwards.
+function verifyCheckoutCredentials(name, text) {
+  for (const step of text.split(/^ {6}- /m).slice(1)) {
+    if (/uses:\s*actions\/checkout@/.test(step) && !/^ {10}persist-credentials:\s*false\s*$/m.test(step)) {
+      fail(name + ' must set persist-credentials: false on every checkout.');
+    }
+  }
+}
+
+// Tags can be moved to different code, so only full commit SHAs are accepted.
+function verifyImmutablePins(name, text) {
+  for (const [, reference] of text.matchAll(/^\s*(?:-\s+)?uses:\s*([^\s#]+)/gm)) {
+    if (!reference.startsWith('./') && !/@[a-f0-9]{40}$/.test(reference)) {
+      fail(name + ' must pin ' + reference + ' to a full commit SHA.');
+    }
+  }
+}
+
 export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
   const actionPath = path.join(rootDir, 'actions', 'setup-node-26', 'action.yml');
   const workflowPath = path.join(rootDir, '.github', 'workflows', 'quality.yml');
@@ -30,6 +48,12 @@ export function verifyActionContract({ rootDir = DEFAULT_ROOT } = {}) {
   if (!runtimeCheck.includes("const expected = 'v" + NODE_VERSION + "';")) fail('the runtime assertion must require the same exact Node.js version as the composite action.');
   if (!visualWorkflow.includes('actions/setup-node@' + SETUP_NODE_SHA)) fail('the visual-quality workflow must use the same current immutable setup-node pin.');
   if (!/node-version:\s*26\.15\.1/m.test(visualWorkflow)) fail('the visual-quality workflow must use Node.js ' + NODE_VERSION + '.');
+
+  for (const [name, text] of [['setup-node-26', action], ['quality.yml', workflow], ['visual-quality.yml', visualWorkflow]]) {
+    verifyImmutablePins(name, text);
+  }
+  verifyCheckoutCredentials('quality.yml', workflow);
+  verifyCheckoutCredentials('visual-quality.yml', visualWorkflow);
 
   const permissionDeclarations = [...workflow.matchAll(/^([ \t]*)permissions\s*:/gm)];
   if (permissionDeclarations.length !== 1 || permissionDeclarations[0][1] !== '') {

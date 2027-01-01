@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Check out Brightdesk Common Actions
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+        with:
+          persist-credentials: false
       - name: Audit GitHub Actions workflows with zizmor 1.34.0
         shell: bash
         run: |
@@ -33,7 +35,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/zizmor"
           tar -xzf "$archive" -C "$RUNNER_TEMP/zizmor"
           chmod +x "$RUNNER_TEMP/zizmor/zizmor"
-          "$RUNNER_TEMP/zizmor/zizmor" --strict-collection --min-severity low .github/workflows
+          "$RUNNER_TEMP/zizmor/zizmor" --strict-collection --min-severity low .github/workflows actions
 
       - name: Lint GitHub Actions workflows with actionlint 1.7.12
         shell: bash
@@ -49,7 +51,8 @@ jobs:
           "$RUNNER_TEMP/actionlint/actionlint" .github/workflows/*.yml
 
       - name: Use the reusable Brightdesk Node.js action
-        uses: ./actions/setup-node-26
+        # actionlint 1.7.12 rejects the newer $/ form; ./ is safe here because this job checks out only this repository.
+        uses: ./actions/setup-node-26 # zizmor: ignore[self-repository]
         with:
           package-manager-cache: 'false'
       - name: Install locked dependencies
