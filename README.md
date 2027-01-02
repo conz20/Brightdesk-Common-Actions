@@ -17,7 +17,7 @@ The first shared quality gate is implemented and merged into `main`. It currentl
 - Requires descriptive alternative text for HTML and Markdown images.
 - Rejects remotely hosted README images so documentation remains self-contained.
 - Rejects unsafe SVG patterns including scripts, event handlers, executable URLs, external CSS resources and embedded foreign content.
-- Runs the regression suite with Node.js **26.14.0**.
+- Runs the regression suite with Node.js **26.15.1**.
 - Uses GitHub-hosted Ubuntu and immutable GitHub Actions pins. It does not depend on the owner's computer or a third-party hosted runner.
 
 Run locally:
@@ -35,13 +35,15 @@ This gate checks reference integrity and basic SVG safety. It does **not** prove
 The separate manual quality workflow now includes two local, development-only checks:
 
 - **actionlint 1.7.12** validates workflow syntax and common workflow errors.
-- **zizmor 1.34.0** statically audits workflow definitions for GitHub Actions security risks. The official Linux binary is checksum-verified before execution.
+- **zizmor 1.34.0** statically audits the workflows and the reusable actions in `actions/` for GitHub Actions security risks. The official Linux binary is checksum-verified before execution.
 
-Both inspect this repository's checked-in workflow files; neither executes workflow code or requires code-scanning upload permissions. The quality workflow intentionally remains manually dispatched and requires the explicit included-compute confirmation. Do not enable paid overage or trigger it automatically.
+The contract tests also require every checkout to set `persist-credentials: false` and every external action to be pinned to a full commit SHA. These tests run on every pull request.
 
-## Proposed composite Node.js setup action
+Both scanners inspect this repository's checked-in files; neither executes workflow code or requires code-scanning upload permissions. The quality workflow intentionally remains manually dispatched and requires the explicit included-compute confirmation. Do not enable paid overage or trigger it automatically.
 
-This review branch adds `actions/setup-node-26`, a reusable composite action pinned to Node.js **26.15.1 LTS** and immutable `actions/setup-node` v7.2.0.
+## Composite Node.js setup action
+
+`actions/setup-node-26` is a reusable composite action pinned to Node.js **26.15.1 LTS** and immutable `actions/setup-node` v7.2.0.
 
 - Verifies the exact installed runtime after setup.
 - Keeps package-manager caching optional and disabled by default.
